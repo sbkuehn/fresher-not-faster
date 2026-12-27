@@ -17,8 +17,8 @@
 #   ./azure_cost.sh <sub-id>
 #
 # REQUIRES
-#   Azure CLI (az login) and the costmanagement extension:
-#     az extension add --name costmanagement
+#   Azure CLI (az login). No extension needed: Microsoft removed
+#   "az costmanagement query", so this calls the Query API directly.
 # ============================================================
 set -euo pipefail
 
@@ -28,10 +28,14 @@ if [[ -z "${SUB}" ]]; then
   exit 1
 fi
 
-az costmanagement query \
-  --type ActualCost \
-  --timeframe MonthToDate \
-  --scope "/subscriptions/${SUB}" \
-  --dataset-granularity Daily \
-  --dataset-aggregation '{"totalCost":{"name":"Cost","function":"Sum"}}' \
-  --dataset-grouping name=ServiceName type=Dimension
+az rest --method post \
+  --url "https://management.azure.com/subscriptions/${SUB}/providers/Microsoft.CostManagement/query?api-version=2023-11-01" \
+  --body '{
+    "type": "ActualCost",
+    "timeframe": "MonthToDate",
+    "dataset": {
+      "granularity": "Daily",
+      "aggregation": {"totalCost": {"name": "Cost", "function": "Sum"}},
+      "grouping": [{"type": "Dimension", "name": "ServiceName"}]
+    }
+  }'

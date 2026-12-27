@@ -143,7 +143,7 @@ export AZURE_SUBSCRIPTION_ID=00000000-0000-0000-0000-000000000000
 # Python
 python python/azure_cost_query.py
 
-# CLI (needs: az extension add --name costmanagement)
+# CLI
 ./cli/azure_cost.sh
 
 # PowerShell
